@@ -107,7 +107,7 @@ jobs:
       - name: Compiler et signer
         env:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_ALIAS: poulet
           KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: ./build_and_sign_apk.sh --release --foss
       - name: Contrôler l'APK
