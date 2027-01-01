@@ -51,6 +51,8 @@ fun PlayerControlLayout(
     // light glass surface is nearly invisible.
     activeColor: Color = seed,
     contentColor: Color = Color.White,
+    // Tint for shuffle and repeat while they are off.
+    inactiveColor: Color = contentColor,
     onUIEvent: (UIEvent) -> Unit,
 ) = LeftToRight {
     val height = if (isSmallSize) 48.dp else 96.dp
@@ -85,7 +87,7 @@ fun PlayerControlLayout(
                     if (!isShuffle) {
                         Icon(
                             imageVector = SimpIcons.Shuffle,
-                            tint = contentColor,
+                            tint = inactiveColor,
                             contentDescription = "",
                             modifier = Modifier.size(smallIcon.first),
                         )
@@ -203,7 +205,7 @@ fun PlayerControlLayout(
                         is RepeatState.None -> {
                             Icon(
                                 imageVector = SimpIcons.Repeat,
-                                tint = contentColor,
+                                tint = inactiveColor,
                                 contentDescription = "",
                                 modifier = Modifier.size(smallIcon.first),
                             )

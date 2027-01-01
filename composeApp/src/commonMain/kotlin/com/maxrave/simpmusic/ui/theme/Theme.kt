@@ -56,8 +56,8 @@ private val LightAppColors =
 
 val LocalAppColors = staticCompositionLocalOf { DarkAppColors }
 
-/** The one corner every rounded artwork takes — covers, thumbnails, sleeves — as Spotify's 4dp. */
-val ArtworkShape = RoundedCornerShape(4.dp)
+/** The one corner every rounded artwork takes: covers, thumbnails, sleeves. */
+val ArtworkShape = RoundedCornerShape(12.dp)
 
 /** True in dark theme. Provided by [AppTheme] so platform glass (blur/tint) can adapt reliably. */
 val LocalIsDarkTheme = staticCompositionLocalOf { true }
@@ -179,10 +179,15 @@ fun AppTheme(
         } else {
             seed
         }
+    // Poulet Music's own look, unless the user picked a colour or the wallpaper's.
+    val isNuit = themeColorSource == DataStoreManager.THEME_COLOR_DEFAULT
     // Light pins the neutrals to a neutral-grey ramp (the seed otherwise tints them warm/cream);
     // dark keeps the generated neutrals as they are.
     val colorScheme =
         wallpaperScheme
+            ?: NuitColorScheme.takeIf { isNuit && isDark }?.let { nuit ->
+                if (isAmoled) nuit.copy(background = Color.Black, surface = Color.Black) else nuit
+            }
             ?: rememberDynamicColorScheme(
                 seedColor = seedColor,
                 isDark = isDark,
@@ -196,6 +201,8 @@ fun AppTheme(
     val forcedDarkScheme =
         if (isDark) {
             colorScheme
+        } else if (isNuit) {
+            NuitColorScheme
         } else {
             rememberDynamicColorScheme(
                 seedColor = seedColor,

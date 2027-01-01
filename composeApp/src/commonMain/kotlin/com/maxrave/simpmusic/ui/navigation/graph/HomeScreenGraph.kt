@@ -6,12 +6,16 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.toRoute
 import com.maxrave.simpmusic.ui.navigation.destination.home.AppLogDestination
 import com.maxrave.simpmusic.ui.navigation.destination.home.CreditDestination
+import com.maxrave.simpmusic.ui.navigation.destination.home.DiscoverDestination
+import com.maxrave.simpmusic.ui.navigation.destination.home.ImportDestination
 import com.maxrave.simpmusic.ui.navigation.destination.home.ListenTogetherDestination
 import com.maxrave.simpmusic.ui.navigation.destination.home.ListenTogetherSettingsDestination
 import com.maxrave.simpmusic.ui.navigation.destination.home.MoodDestination
 import com.maxrave.simpmusic.ui.navigation.destination.home.NotificationDestination
 import com.maxrave.simpmusic.ui.navigation.destination.home.RadioBuilderDestination
 import com.maxrave.simpmusic.ui.navigation.destination.home.SettingsDestination
+import com.maxrave.simpmusic.ui.screen.home.HomeScreen
+import com.maxrave.simpmusic.ui.screen.home.ImportScreen
 import com.maxrave.simpmusic.ui.screen.home.ListenTogetherScreen
 import com.maxrave.simpmusic.ui.screen.home.ListenTogetherSettingsScreen
 import com.maxrave.simpmusic.ui.screen.home.MoodScreen
@@ -27,6 +31,16 @@ fun NavGraphBuilder.homeScreenGraph(
     innerPadding: PaddingValues,
     navController: NavController,
 ) {
+    // YouTube Music's own feed, which is Home upstream.
+    screen<DiscoverDestination> {
+        HomeScreen(navController = navController)
+    }
+    screen<ImportDestination> {
+        ImportScreen(
+            innerPadding = innerPadding,
+            navController = navController,
+        )
+    }
     screen<CreditDestination> {
         CreditScreen(
             paddingValues = innerPadding,

@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.Font
 import simpmusic.composeapp.generated.resources.Res
+import simpmusic.composeapp.generated.resources.poppins_bold
 import simpmusic.composeapp.generated.resources.poppins_medium
 
 /** The app's text font: the device's own with "Use system font" on ([LocalSystemFont]), Poppins otherwise. */
@@ -31,6 +32,8 @@ fun fontFamily(): FontFamily = if (LocalSystemFont.current) FontFamily.Default e
 fun poppinsFontFamily(): FontFamily =
     FontFamily(
         Font(Res.font.poppins_medium, FontWeight.Normal, FontStyle.Normal),
+        // Titles are drawn in a real bold; without this one they were the medium cut, thickened.
+        Font(Res.font.poppins_bold, FontWeight.Bold, FontStyle.Normal),
     )
 
 /**
@@ -102,7 +105,7 @@ fun typo(
     // Titles were pure white, everything else muted gray (#A8A8A8) in the old dark-only palette.
     // forceDark keeps that; otherwise both come from the scheme (theme-aware light/dark).
     val titleColor = if (forceDark) Color.White else colorScheme.onBackground
-    val bodyColor = if (forceDark) Color(0xFFA8A8A8) else colorScheme.onSurfaceVariant
+    val bodyColor = if (forceDark) Color(0xFFC9AEBF) else colorScheme.onSurfaceVariant
 
     // Right-to-left layouts only. Compose gives every paragraph the layout's direction unless told
     // otherwise (TextStyle.resolveTextDirection), so a Latin title or URL was laid out right-to-left:

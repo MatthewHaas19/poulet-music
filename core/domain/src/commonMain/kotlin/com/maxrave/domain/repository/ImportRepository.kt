@@ -1,5 +1,6 @@
 package com.maxrave.domain.repository
 
+import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.domain.data.model.importdata.ImportResult
 import kotlinx.coroutines.flow.Flow
 
@@ -35,6 +36,12 @@ interface ImportRepository {
     fun importLink(
         link: String,
         invalidLinkMessage: String,
+    ): Flow<ImportProgress>
+
+    /** Writes [tracks], already known to YouTube Music, as a new local playlist. */
+    fun createPlaylist(
+        title: String,
+        tracks: List<Track>,
     ): Flow<ImportProgress>
 }
 

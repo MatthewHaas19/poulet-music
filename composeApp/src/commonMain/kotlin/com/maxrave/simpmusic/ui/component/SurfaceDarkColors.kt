@@ -32,10 +32,10 @@ fun rememberSurfaceDarkColors(): SurfaceDarkColors {
     val cs = MaterialTheme.colorScheme
     return if (LocalForceDarkText.current) {
         SurfaceDarkColors(
-            container = Color(0xFF242424),
-            handle = Color(0xFF474545),
+            container = Color(0xFF2A1632),
+            handle = Color(0xFF523A5C),
             content = Color.White,
-            subtitle = Color(0xFFB0B0A0),
+            subtitle = Color(0xFFC9AEBF),
             disabled = Color.Gray,
         )
     } else {

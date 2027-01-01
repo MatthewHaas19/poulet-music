@@ -28,7 +28,7 @@ import com.maxrave.simpmusic.ui.navigation.destination.library.LibraryDestinatio
 import com.maxrave.simpmusic.ui.navigation.destination.library.MixForYouDestination
 import com.maxrave.simpmusic.ui.navigation.destination.player.FullscreenDestination
 import com.maxrave.simpmusic.ui.navigation.destination.search.SearchDestination
-import com.maxrave.simpmusic.ui.screen.home.HomeScreen
+import com.maxrave.simpmusic.ui.screen.home.PouletHomeScreen
 import com.maxrave.simpmusic.ui.screen.home.analytics.AnalyticsScreen
 import com.maxrave.simpmusic.ui.screen.home.wrapped.WrappedScreen
 import com.maxrave.simpmusic.ui.screen.library.LibraryScreen
@@ -81,7 +81,7 @@ fun AppNavigationGraph(
     ) {
         // Bottom bar destinations
         screen<HomeDestination> {
-            HomeScreen(
+            PouletHomeScreen(
                 onScrolling = onScrolling,
                 navController = navController,
             )

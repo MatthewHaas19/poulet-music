@@ -794,6 +794,7 @@ interface DataStoreManager {
 
         const val DEFAULT_THEME_COLOR_HEX = "FF8ECAE6"
 
+        const val NOW_PLAYING_STYLE_NUIT = "NUIT"
         const val NOW_PLAYING_STYLE_SPOTIFY = "SPOTIFY"
         const val NOW_PLAYING_STYLE_M3_EXPRESSIVE = "M3_EXPRESSIVE"
         const val NOW_PLAYING_STYLE_APPLE_MUSIC = "APPLE_MUSIC"

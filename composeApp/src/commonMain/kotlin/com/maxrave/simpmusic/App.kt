@@ -80,6 +80,7 @@ import com.maxrave.simpmusic.ui.component.AppBottomNavigationBar
 import com.maxrave.simpmusic.ui.component.AppNavigationRail
 import com.maxrave.simpmusic.ui.component.DesktopSidebar
 import com.maxrave.simpmusic.ui.component.LiquidGlassAppBottomNavigationBar
+import com.maxrave.simpmusic.ui.component.NuitBottomBar
 import com.maxrave.simpmusic.ui.component.LiquidGlassLook
 import com.maxrave.simpmusic.ui.component.LocalAppDialogOpen
 import com.maxrave.simpmusic.ui.component.LocalNowPlayingOpen
@@ -641,7 +642,27 @@ fun App(
                                     },
                                 )
                             }
-                            if (useFoldingBar) {
+                            if (useFoldingBar && isLiquidGlassEnabled != TRUE) {
+                                NuitBottomBar(
+                                    navController = navController,
+                                    showAnalyticsTab = showAnalyticsTab,
+                                    showMixForYouTab = showMixForYouTab,
+                                    reloadDestinationIfNeeded = { klass -> viewModel.reloadDestination(klass) },
+                                ) {
+                                    AnimatedVisibility(isShowMiniPlayer) {
+                                        MiniPlayer(
+                                            Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp),
+                                            backdrop = backdrop,
+                                            navController = navController,
+                                            onClick = { isShowNowPlaylistScreen = true },
+                                            onClose = {
+                                                viewModel.stopPlayer()
+                                                viewModel.isServiceRunning = false
+                                            },
+                                        )
+                                    }
+                                }
+                            } else if (useFoldingBar) {
                                 LiquidGlassAppBottomNavigationBar(
                                     navController = navController,
                                     backdrop = backdrop,
@@ -693,8 +714,8 @@ fun App(
                                 MiniPlayer(
                                     if (getPlatform() == Platform.Android || getPlatform() == Platform.iOS) {
                                         Modifier
-                                            // Glass keeps its 52dp card; the flat one is 56dp.
-                                            .height(if (isLiquidGlassEnabled == TRUE) 56.dp else 60.dp)
+                                            // Glass keeps its 52dp card; the flat one is 64dp.
+                                            .height(if (isLiquidGlassEnabled == TRUE) 56.dp else 68.dp)
                                             .fillMaxWidth(0.8f)
                                             .padding(
                                                 horizontal = 12.dp,
@@ -765,7 +786,8 @@ fun App(
                                     if (isDesktopShell) {
                                         DesktopSidebar(
                                             navController = navController,
-                                            containerColor = desktopPanel,
+                                            // A shade up from the page beside it.
+                                            containerColor = if (isLightScheme) desktopPanel else MaterialTheme.colorScheme.surfaceContainer,
                                             showAnalyticsTab = showAnalyticsTab,
                                             showMixForYouTab = showMixForYouTab,
                                             // No end padding: the content panel's own 8dp is the gap between the two.

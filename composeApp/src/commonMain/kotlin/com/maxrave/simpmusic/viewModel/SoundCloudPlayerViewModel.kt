@@ -69,7 +69,7 @@ class SoundCloudPlayerViewModel(
      * fresh one lands a second or so later. So a miss is asked again a few times while the track is
      * still on screen, and a track came back to without a waveform is tried afresh.
      */
-    private fun loadWaveform(videoId: String) {
+    fun loadWaveform(videoId: String) {
         if (_waveform.value?.let { it.videoId == videoId && it.isComplete } == true) return
         if (videoId == waveformVideoId && waveformJob?.isActive == true) return
         waveformVideoId = videoId

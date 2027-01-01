@@ -104,7 +104,7 @@ internal class ImportRepositoryImpl(
             write(
                 songs = data.songs.map { it.toSongEntity() },
                 playlists = data.playlists,
-                notFound = 0,
+                missing = emptyList(),
                 invalidFileMessage = invalidFileMessage,
             )
         }.flowOn(Dispatchers.IO)
@@ -163,6 +163,11 @@ internal class ImportRepositoryImpl(
             }
         }.flowOn(Dispatchers.IO)
 
+    override fun createPlaylist(
+        title: String,
+        tracks: List<Track>,
+    ): Flow<ImportProgress> = flow { importTracks(title, tracks, invalidLinkMessage = title) }.flowOn(Dispatchers.IO)
+
     /** Writes tracks YouTube gave itself: their videoIds are known, so nothing is searched. */
     private suspend fun FlowCollector<ImportProgress>.importTracks(
         title: String?,
@@ -183,7 +188,7 @@ internal class ImportRepositoryImpl(
                         videoIds = tracks.map { it.videoId },
                     ),
                 ),
-            notFound = 0,
+            missing = emptyList(),
             invalidFileMessage = invalidLinkMessage,
         )
     }
@@ -278,7 +283,7 @@ internal class ImportRepositoryImpl(
                         ImportPlaylist(title = playlist.title, thumbnail = playlist.thumbnail, videoIds = videoIds)
                     }
                 },
-            notFound = songs.size - matches.size,
+            missing = songs.filter { it.key !in matches }.map { song -> listOfNotNull(song.title, song.artistName?.firstOrNull()).joinToString(" · ") },
             invalidFileMessage = invalidFileMessage,
             cutAt = cutAt,
         )
@@ -311,7 +316,7 @@ internal class ImportRepositoryImpl(
     private suspend fun FlowCollector<ImportProgress>.write(
         songs: List<SongEntity>,
         playlists: List<ImportPlaylist>,
-        notFound: Int,
+        missing: List<String>,
         invalidFileMessage: String,
         cutAt: Int = 0,
     ) {
@@ -326,7 +331,7 @@ internal class ImportRepositoryImpl(
                 emit(ImportProgress.Importing(processed = written, total = total))
             }
 
-            var playlistsCreated = 0
+            val playlistIds = ArrayList<Long>(playlists.size)
             var skippedEntries = 0
             playlists.forEach { playlist ->
                 // Dropping ids with no song row is what keeps the foreign key on
@@ -339,14 +344,16 @@ internal class ImportRepositoryImpl(
                         localPlaylist = playlist.toLocalPlaylistEntity(videoIds),
                         videoIds = videoIds,
                     )
-                if (playlistId != -1L) playlistsCreated++
+                if (playlistId != -1L) playlistIds.add(playlistId)
             }
 
             ImportResult(
-                playlistsCreated = playlistsCreated,
+                playlistsCreated = playlistIds.size,
+                playlistIds = playlistIds,
                 songsImported = written,
                 skippedEntries = skippedEntries,
-                notFound = notFound,
+                notFound = missing.size,
+                missing = missing,
                 cutAt = cutAt,
             )
         }.onSuccess { result ->

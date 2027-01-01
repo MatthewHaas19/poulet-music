@@ -2356,6 +2356,8 @@ fun HeartCheckBox(
     size: Int = 24,
     checked: Boolean,
     tint: Color = rememberSurfaceDarkColors().content,
+    /** Colours the filled heart, which keeps its own red otherwise. */
+    checkedTint: Color? = null,
     onStateChange: (() -> Unit)? = null,
 ) {
     val burstState = rememberHeartBurstState()
@@ -2380,6 +2382,7 @@ fun HeartCheckBox(
                 Image(
                     painter = painterResource(Res.drawable.baseline_favorite_24),
                     contentDescription = "Favorite checked",
+                    colorFilter = checkedTint?.let { color -> ColorFilter.tint(color) },
                     modifier = Modifier.fillMaxSize().padding(4.dp),
                 )
             } else {

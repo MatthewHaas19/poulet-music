@@ -19,6 +19,7 @@ import com.maxrave.simpmusic.viewModel.LyricsProvider
 import com.maxrave.simpmusic.viewModel.NowPlayingScreenData
 import com.maxrave.simpmusic.viewModel.UIEvent
 import kotlinx.coroutines.flow.StateFlow
+import com.maxrave.simpmusic.ui.theme.NuitFond
 import kotlin.math.roundToInt
 
 /**
@@ -67,7 +68,7 @@ internal fun NowPlayingContentState.secondaryTextColor(): Color =
 // next to the artwork-tinted gradient and cards, which is why Spotify sits its player on a
 // near-black surface instead. Used for the gradient's end colour, the fade-to target and the
 // area below the gradient so all three match exactly and leave no seam.
-internal val PlayerBackdropColor = Color(0xFF121212)
+internal val PlayerBackdropColor = NuitFond
 
 private val RICH_SYNC_TIMESTAMP_REGEX = Regex("""<\d{2}:\d{2}\.\d{2,3}>\s*""")
 private val WHITESPACE_REGEX = Regex("""\s+""")

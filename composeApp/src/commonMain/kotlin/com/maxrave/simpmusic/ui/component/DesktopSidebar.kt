@@ -86,6 +86,8 @@ import com.maxrave.simpmusic.expect.ui.layerBackdrop
 import com.maxrave.simpmusic.expect.ui.rememberBackdrop
 import com.maxrave.simpmusic.extension.barBlurStyle
 import com.maxrave.simpmusic.extension.mouseDragScroll
+import com.maxrave.simpmusic.ui.navigation.destination.home.ImportDestination
+import com.maxrave.simpmusic.ui.icon.Add
 import com.maxrave.simpmusic.ui.icon.Close
 import com.maxrave.simpmusic.ui.icon.FormatListBulleted
 import com.maxrave.simpmusic.ui.icon.LeftPanelClose
@@ -128,6 +130,7 @@ import simpmusic.composeapp.generated.resources.expand_your_library
 import simpmusic.composeapp.generated.resources.favorite
 import simpmusic.composeapp.generated.resources.liked_songs_count
 import simpmusic.composeapp.generated.resources.most_played
+import simpmusic.composeapp.generated.resources.nuit_import
 import simpmusic.composeapp.generated.resources.playlist
 import simpmusic.composeapp.generated.resources.playlists
 import simpmusic.composeapp.generated.resources.podcast
@@ -335,6 +338,7 @@ fun DesktopSidebar(
                         icon = screen.icon,
                     )
                 }
+                SidebarImportButton(collapsed) { navController.navigate(ImportDestination) { launchSingleTop = true } }
                 HorizontalDivider(
                     Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
@@ -405,6 +409,29 @@ private fun LibrarySidebarItem.subtitleText(): String {
             else -> subtitle?.takeIf { it.isNotBlank() }
         }
     return listOfNotNull(kindLabel, detail).joinToString(" · ")
+}
+
+@Composable
+private fun SidebarImportButton(
+    collapsed: Boolean,
+    onClick: () -> Unit,
+) {
+    val label = stringResource(Res.string.nuit_import)
+    Row(
+        Modifier
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .then(if (collapsed) Modifier.size(48.dp) else Modifier.fillMaxWidth().height(48.dp))
+            .clip(RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.primary)
+            .clickable(onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+    ) {
+        Icon(SimpIcons.Add, contentDescription = label.takeIf { collapsed }, tint = MaterialTheme.colorScheme.onPrimary)
+        if (!collapsed) {
+            Text(label, style = typo().titleSmall, color = MaterialTheme.colorScheme.onPrimary, maxLines = 1)
+        }
+    }
 }
 
 @Composable

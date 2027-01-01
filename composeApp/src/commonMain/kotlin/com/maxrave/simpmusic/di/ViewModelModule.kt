@@ -32,6 +32,7 @@ import com.maxrave.simpmusic.viewModel.NotificationViewModel
 import com.maxrave.simpmusic.viewModel.NowPlayingBottomSheetViewModel
 import com.maxrave.simpmusic.viewModel.PlaylistViewModel
 import com.maxrave.simpmusic.viewModel.PodcastViewModel
+import com.maxrave.simpmusic.viewModel.PouletHomeViewModel
 import com.maxrave.simpmusic.viewModel.SearchViewModel
 import com.maxrave.simpmusic.viewModel.AutoEqViewModel
 import com.maxrave.simpmusic.viewModel.SettingsViewModel
@@ -119,10 +120,20 @@ val viewModelModule =
         viewModel {
             ImportViewModel(
                 get(),
+                get(),
+                get(),
             )
         }
         viewModel {
             AlbumViewModel(
+                get(),
+                get(),
+            )
+        }
+        viewModel {
+            PouletHomeViewModel(
+                get(),
+                get(),
                 get(),
                 get(),
             )

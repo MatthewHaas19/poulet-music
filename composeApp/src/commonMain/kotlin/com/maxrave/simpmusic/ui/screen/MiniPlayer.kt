@@ -120,6 +120,7 @@ import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.component.ExplicitBadge
 import com.maxrave.simpmusic.ui.component.HeartCheckBox
 import com.maxrave.simpmusic.ui.component.PlayPauseButton
+import com.maxrave.simpmusic.ui.component.NuitMiniPlayer
 import com.maxrave.simpmusic.ui.component.PlayerControlLayout
 import com.maxrave.simpmusic.ui.component.QueueBottomSheet
 import com.maxrave.simpmusic.ui.component.ValueSlider
@@ -276,7 +277,22 @@ fun MiniPlayer(
         job4.join()
     }
 
-    if (getPlatform() == Platform.Android || getPlatform() == Platform.iOS) {
+    if (!useGlassSurface && getPlatform() != Platform.Desktop) {
+        NuitMiniPlayer(
+            title = songEntity?.title.orEmpty(),
+            artist = songEntity?.artistName?.connectArtists().orEmpty(),
+            cover = songEntity?.thumbnails,
+            isPlaying = isPlaying,
+            loading = loading,
+            progress = { animatedProgress },
+            onPlayPause = { sharedViewModel.onUIEvent(UIEvent.PlayPause) },
+            onNext = { sharedViewModel.onUIEvent(UIEvent.Next) },
+            onPrevious = { sharedViewModel.onUIEvent(UIEvent.Previous) },
+            onClose = onClose,
+            onClick = onClick,
+            modifier = modifier.preferredFrameRate(MINI_PLAYER_FRAME_RATE),
+        )
+    } else if (getPlatform() == Platform.Android || getPlatform() == Platform.iOS) {
         // One shape for both the Card and the clip below. They must not diverge: the clip wraps
         // the Card's own background draw, so the larger radius wins and silently becomes the
         // visible one.
@@ -602,8 +618,9 @@ fun MiniPlayer(
         }
     } else {
         // Desktop bottom bar surface follows the theme (haze over content), so text and controls
-        // use the theme foreground token instead of the artwork-luminance colour.
-        val textColor = MaterialTheme.colorScheme.onBackground
+        // use the theme foreground token instead of the artwork-luminance colour. Flat, the capsule is
+        // painted in the accent, like the phone's NuitMiniPlayer.
+        val textColor = if (useGlassSurface) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onPrimary
 
         // Crossfade cue: a label on the artist line, nothing on the bar itself.
         val progressColor = textColor
@@ -640,7 +657,7 @@ fun MiniPlayer(
         // Apple Music-style floating capsule: transport on the left, the track and its slim
         // progress slider in the middle, the action cluster on the right. Size and placement come
         // from the caller (App.kt), so the capsule keeps a fixed width and floats over content.
-        // Without glass it is an opaque theme surface, the Android flat card's colour; a haze blur
+        // Without glass it is opaque, in the accent colour; a haze blur
         // instead gives a dark smear rather than a floating pill.
         val capsuleShape = RoundedCornerShape(50)
         val density = LocalDensity.current
@@ -651,7 +668,7 @@ fun MiniPlayer(
                     if (useGlassSurface) {
                         Modifier.liquidGlass(backdrop, layer, luminance, capsuleShape, blurScale = 1.2f)
                     } else {
-                        Modifier.background(MaterialTheme.colorScheme.surfaceContainer, capsuleShape)
+                        Modifier.background(MaterialTheme.colorScheme.primary, capsuleShape)
                     },
                 ).clip(capsuleShape)
                 .clickable {
@@ -681,7 +698,14 @@ fun MiniPlayer(
                         horizontalPadding = 0.dp,
                         // Dark keeps the familiar seed; light needs the darker seed-derived
                         // primary or the active state washes out on the light glass.
-                        activeColor = if (isDarkTheme) com.maxrave.simpmusic.ui.theme.seed else MaterialTheme.colorScheme.primary,
+                        // The flat capsule is the accent itself: there, what is off steps back instead.
+                        activeColor =
+                            when {
+                                !useGlassSurface -> textColor
+                                isDarkTheme -> com.maxrave.simpmusic.ui.theme.seed
+                                else -> MaterialTheme.colorScheme.primary
+                            },
+                        inactiveColor = if (useGlassSurface) textColor else textColor.copy(alpha = 0.5f),
                         contentColor = textColor,
                     ) {
                         sharedViewModel.onUIEvent(it)
@@ -982,7 +1006,12 @@ fun MiniPlayer(
                     // glyph the neighbouring icons draw at — 26 left an 18dp heart that read
                     // as extra padding around a smaller icon.
                     Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                        HeartCheckBox(checked = controllerState.isLiked, size = 32) {
+                        HeartCheckBox(
+                            checked = controllerState.isLiked,
+                            size = 32,
+                            tint = textColor,
+                            checkedTint = textColor.takeIf { !useGlassSurface },
+                        ) {
                             sharedViewModel.onUIEvent(UIEvent.ToggleLike)
                         }
                     }
@@ -1091,7 +1120,13 @@ fun MiniPlayer(
                                             // Theme surface, not `background` — that one animates to the
                                             // artwork's palette colour, which turned the popup olive green
                                             // for one cover and pink for the next.
-                                            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f))
+                                            .background(
+                                                if (useGlassSurface) {
+                                                    MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f)
+                                                } else {
+                                                    MaterialTheme.colorScheme.primary
+                                                },
+                                            )
                                             .padding(vertical = 10.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(8.dp),

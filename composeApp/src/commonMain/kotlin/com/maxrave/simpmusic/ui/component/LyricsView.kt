@@ -427,7 +427,7 @@ fun LyricsView(
     onLineClick: (Float) -> Unit,
     modifier: Modifier = Modifier,
     showScrollShadows: Boolean = false,
-    backgroundColor: Color = Color(0xFF242424),
+    backgroundColor: Color = Color(0xFF2A1632),
     // Optional trailing slot rendered as the LAST list item, so a caller's caption scrolls with
     // the lyrics instead of sitting anchored below them. Null by default: every existing caller
     // renders exactly as before.
@@ -1375,7 +1375,7 @@ private fun ShapedLyricsWord(
 fun FullscreenLyricsSheet(
     sharedViewModel: SharedViewModel,
     navController: NavController,
-    color: Color = Color(0xFF242424),
+    color: Color = Color(0xFF2A1632),
     state: NowPlayingContentState,
     actions: NowPlayingContentActions,
     nowPlayingStyle: String,
