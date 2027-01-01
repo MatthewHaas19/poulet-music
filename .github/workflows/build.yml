@@ -81,6 +81,28 @@ jobs:
           path: usage/
           if-no-files-found: ignore
 
+  usage-android:
+    name: Essai de l'app Android
+    if: ${{ inputs.app }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: read, actions: read }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: PouletMusic-android
+          run-id: ${{ inputs.app }}
+          github-token: ${{ github.token }}
+      - name: Importer un album, regarder l'accueil, écouter
+        run: bash scripts/android/essai-usage.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: essai-usage-android
+          path: usage/
+          if-no-files-found: ignore
+
   linux:
     name: PC Linux
     if: ${{ !inputs.essai && !inputs.app }}
