@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.navigation.graph
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -27,6 +28,7 @@ import com.maxrave.simpmusic.ui.screen.other.RadioBuilderScreen
 import com.maxrave.simpmusic.ui.navigation.destination.home.MediaQualityDestination
 import com.maxrave.simpmusic.ui.screen.home.MediaQualityScreen
 
+@OptIn(ExperimentalFoundationApi::class)
 fun NavGraphBuilder.homeScreenGraph(
     innerPadding: PaddingValues,
     navController: NavController,

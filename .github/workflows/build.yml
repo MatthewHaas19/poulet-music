@@ -19,8 +19,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  tests:
-    name: Tests
+  import:
+    name: Tests import
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v4
+        with: { java-version: 21, distribution: microsoft, cache: gradle }
+      - name: Liens et correspondance des titres
+        run: |
+          touch local.properties
+          ./gradlew :data:jvmTest --tests '*PlaylistLinkTest' --tests '*LinkImportMatchTest'
+
+  ecrans:
+    name: Tests écrans
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -29,16 +42,15 @@ jobs:
         with: { java-version: 21, distribution: microsoft, cache: gradle }
       - name: Préparer
         run: touch local.properties && ./gradlew exportLibraryDefinitions
-      - name: Import, suggestions, forme d'onde et écrans
-        run: |
-          ./gradlew --continue \
-            :data:jvmTest --tests '*PlaylistLinkTest' --tests '*LinkImportMatchTest' \
-            :composeApp:jvmTest --tests '*PouletSuggestionsTest' --tests '*NuitWaveformTest' --tests '*NuitScreensTest'
+      - name: Suggestions, forme d'onde et images des écrans
+        run: ./gradlew :composeApp:jvmTest --tests '*PouletSuggestionsTest' --tests '*NuitWaveformTest' --tests '*NuitScreensTest'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ecrans
-          path: composeApp/build/nuit/*.png
+          path: |
+            composeApp/build/nuit/*.png
+            composeApp/build/test-results/jvmTest/*.xml
           if-no-files-found: ignore
 
   linux:
