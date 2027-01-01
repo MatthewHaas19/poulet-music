@@ -394,11 +394,15 @@ import simpmusic.composeapp.generated.resources.http
 import simpmusic.composeapp.generated.resources.import_data
 import simpmusic.composeapp.generated.resources.import_data_intro
 import simpmusic.composeapp.generated.resources.import_failed
+import simpmusic.composeapp.generated.resources.import_from_link
+import simpmusic.composeapp.generated.resources.import_from_link_description
+import simpmusic.composeapp.generated.resources.import_link_label
 import simpmusic.composeapp.generated.resources.import_playlists_from_other_apps
 import simpmusic.composeapp.generated.resources.import_progress_matching
 import simpmusic.composeapp.generated.resources.import_progress_songs
 import simpmusic.composeapp.generated.resources.import_reading_file
 import simpmusic.composeapp.generated.resources.import_result
+import simpmusic.composeapp.generated.resources.import_result_cut
 import simpmusic.composeapp.generated.resources.import_result_not_found
 import simpmusic.composeapp.generated.resources.import_result_skipped
 import simpmusic.composeapp.generated.resources.intro_login_to_discord
@@ -3168,6 +3172,24 @@ fun SettingScreen(
                         },
                     )
                     SettingItem(
+                        title = stringResource(Res.string.import_from_link),
+                        subtitle = stringResource(Res.string.import_from_link_description),
+                        onClick = {
+                            viewModel.setAlertData(
+                                SettingAlertState(
+                                    title = runBlocking { getString(Res.string.import_from_link) },
+                                    message = runBlocking { getString(Res.string.import_from_link_description) },
+                                    textField = SettingAlertState.TextFieldData(label = runBlocking { getString(Res.string.import_link_label) }),
+                                    confirm =
+                                        runBlocking { getString(Res.string.import_data) } to { state ->
+                                            importViewModel.importLink(state.textField?.value ?: "")
+                                        },
+                                    dismiss = runBlocking { getString(Res.string.cancel) },
+                                ),
+                            )
+                        },
+                    )
+                    SettingItem(
                         title = stringResource(Res.string.import_data),
                         subtitle = stringResource(Res.string.import_playlists_from_other_apps),
                         onClick = {
@@ -4086,6 +4108,13 @@ private fun ImportProgressDialog(
                             Spacer(Modifier.height(8.dp))
                             Text(
                                 text = stringResource(Res.string.import_result_not_found, progress.result.notFound),
+                                style = typo().bodySmall,
+                            )
+                        }
+                        if (progress.result.cutAt > 0) {
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                text = stringResource(Res.string.import_result_cut, progress.result.cutAt),
                                 style = typo().bodySmall,
                             )
                         }

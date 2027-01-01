@@ -917,6 +917,12 @@ class Ytmusic {
             "https://raw.githubusercontent.com/f-droid/fdroiddata/master/metadata/com.maxrave.simpmusic.yml",
         )
 
+    /** Spotify's public player page. Sent without any account or cookie. */
+    suspend fun spotifyEmbed(
+        kind: String,
+        id: String,
+    ) = httpClient.get("https://open.spotify.com/embed/$kind/$id")
+
     /** AiSList's high-confidence list of AI channels, one `@handle` per line (CC BY-NC 4.0). */
     suspend fun aiArtistBlocklist() =
         httpClient.get(

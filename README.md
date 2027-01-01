@@ -10,6 +10,7 @@ Lecteur de musique personnel pour PC (Linux) et Android.
 
 - Nom, icône, identifiant et dossier de données séparés : les deux applications peuvent être installées en même temps.
 - Le code de [`core`](https://github.com/maxrave-dev/core) est intégré au dépôt (commit `1670c8c`) au lieu d'être un sous-module.
+- Import d'une playlist, d'un album ou d'un mix directement depuis un lien Spotify ou YouTube (Réglages, Sauvegarde).
 - Une seule recette de build, pour Linux et Android, sans clé privée de SimpMusic ni suivi d'erreurs.
 
 ## Compiler

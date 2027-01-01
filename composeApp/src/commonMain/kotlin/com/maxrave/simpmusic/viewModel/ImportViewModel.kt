@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.import_invalid_file
+import simpmusic.composeapp.generated.resources.import_invalid_link
 
 /**
  * Drives an import of a file produced by the SimpMusic web converter.
@@ -49,6 +50,17 @@ class ImportViewModel(
                         return@launch
                     }
                 importRepository.import(json, invalidFileMessage).collect { progress ->
+                    _importState.value = progress
+                }
+            }
+    }
+
+    /** Creates a playlist from a pasted Spotify or YouTube link. */
+    fun importLink(link: String) {
+        importJob?.cancel()
+        importJob =
+            viewModelScope.launch {
+                importRepository.importLink(link, getString(Res.string.import_invalid_link)).collect { progress ->
                     _importState.value = progress
                 }
             }

@@ -956,6 +956,11 @@
     <string name="import_result_not_found">%1$d songs were not found on YouTube Music and were left out.</string>
     <string name="import_result_skipped">%1$d entries were skipped because their song was missing from the file.</string>
     <string name="import_failed">Import failed</string>
+    <string name="import_from_link">Import from a link</string>
+    <string name="import_from_link_description">Public Spotify or YouTube playlist, album or mix. No account needed.</string>
+    <string name="import_link_label">Link</string>
+    <string name="import_result_cut">Spotify only shares the first %1$d songs of a playlist. If yours is longer, the rest is missing.</string>
+    <string name="import_invalid_link">This link can't be read. Paste a public Spotify or YouTube playlist link.</string>
     <string name="import_invalid_file">This file is not a valid SimpMusic import file. Convert your library at simpmusic.org first.</string>
     <string name="analytics">Analytics</string>
     <string name="select_all">Select all</string>

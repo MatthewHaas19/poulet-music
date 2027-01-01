@@ -1,6 +1,7 @@
 package com.maxrave.data.repository
 
 import com.maxrave.data.db.datasource.LocalDataSource
+import com.maxrave.data.mapping.toTrack
 import com.maxrave.data.parser.search.parseSearchSong
 import com.maxrave.data.parser.search.parseSearchVideo
 import com.maxrave.domain.data.entities.LocalPlaylistEntity
@@ -14,11 +15,13 @@ import com.maxrave.domain.data.model.importdata.LinkImportData
 import com.maxrave.domain.data.model.importdata.LinkImportSong
 import com.maxrave.domain.repository.ImportProgress
 import com.maxrave.domain.repository.ImportRepository
+import com.maxrave.domain.repository.PlaylistRepository
 import com.maxrave.domain.utils.MusicVideoType
 import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.domain.utils.toTrack
 import com.maxrave.domain.utils.trackMatchScore
 import com.maxrave.kotlinytmusicscraper.YouTube
+import com.maxrave.kotlinytmusicscraper.models.WatchEndpoint
 import com.maxrave.logger.Logger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -27,6 +30,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.serialization.json.Json
@@ -57,6 +61,7 @@ private const val MATCH_DURATION_TOLERANCE_SECONDS = 3
 internal class ImportRepositoryImpl(
     private val localDataSource: LocalDataSource,
     private val youTube: YouTube,
+    private val playlistRepository: PlaylistRepository,
 ) : ImportRepository {
     /**
      * Same posture as the Room converters: unknown keys are dropped rather than rejected, so a file
@@ -104,6 +109,85 @@ internal class ImportRepositoryImpl(
             )
         }.flowOn(Dispatchers.IO)
 
+    override fun importLink(
+        link: String,
+        invalidLinkMessage: String,
+    ): Flow<ImportProgress> =
+        flow {
+            emit(ImportProgress.Preparing)
+            when (val source = parsePlaylistLink(link)) {
+                null -> {
+                    emit(ImportProgress.Error(invalidLinkMessage))
+                }
+
+                is PlaylistLink.Spotify -> {
+                    val html =
+                        youTube.getSpotifyEmbed(source.kind, source.id).getOrElse { throwable ->
+                            Logger.e(TAG, "importLink: cannot read Spotify - ${throwable.message}")
+                            emit(ImportProgress.Error(invalidLinkMessage))
+                            return@flow
+                        }
+                    val data = parseSpotifyEmbed(html, jsonFormat)
+                    if (data == null) {
+                        emit(ImportProgress.Error(invalidLinkMessage))
+                        return@flow
+                    }
+                    val tracks = data.playlists.sumOf { it.keys.size }
+                    importLinkData(data, invalidLinkMessage, cutAt = if (tracks >= SPOTIFY_EMBED_LIMIT) SPOTIFY_EMBED_LIMIT else 0)
+                }
+
+                is PlaylistLink.YouTubePlaylist -> {
+                    val playlist =
+                        playlistRepository
+                            .getFullPlaylistData(source.playlistId, "")
+                            .firstOrNull()
+                            ?.data
+                    importTracks(playlist?.title, playlist?.tracks.orEmpty(), invalidLinkMessage)
+                }
+
+                is PlaylistLink.YouTubeMix -> {
+                    val items =
+                        youTube
+                            .next(WatchEndpoint(videoId = source.videoId, playlistId = source.playlistId))
+                            .onFailure { Logger.e(TAG, "importLink: cannot read mix - ${it.message}") }
+                            .getOrNull()
+                            ?.items
+                            .orEmpty()
+                    val seed = items.firstOrNull { it.id == source.videoId } ?: items.firstOrNull()
+                    importTracks(
+                        title = seed?.artists?.firstOrNull()?.let { "Mix ${it.name}" },
+                        tracks = items.map { it.toTrack() },
+                        invalidLinkMessage = invalidLinkMessage,
+                    )
+                }
+            }
+        }.flowOn(Dispatchers.IO)
+
+    /** Writes tracks YouTube gave itself: their videoIds are known, so nothing is searched. */
+    private suspend fun FlowCollector<ImportProgress>.importTracks(
+        title: String?,
+        tracks: List<Track>,
+        invalidLinkMessage: String,
+    ) {
+        if (tracks.isEmpty()) {
+            emit(ImportProgress.Error(invalidLinkMessage))
+            return
+        }
+        write(
+            songs = tracks.distinctBy { it.videoId }.map { it.toSongEntity() },
+            playlists =
+                listOf(
+                    ImportPlaylist(
+                        title = title?.takeIf { it.isNotBlank() } ?: "YouTube",
+                        thumbnail = tracks.firstNotNullOfOrNull { it.thumbnails?.lastOrNull()?.url },
+                        videoIds = tracks.map { it.videoId },
+                    ),
+                ),
+            notFound = 0,
+            invalidFileMessage = invalidLinkMessage,
+        )
+    }
+
     /**
      * A link file names its tracks by `key` where a converted export uses `videoId`. Its playlist is
      * checked too, for a file whose songs list came out empty. Anything that does not parse as a JSON
@@ -133,6 +217,14 @@ internal class ImportRepositoryImpl(
                     emit(ImportProgress.Error(invalidFileMessage))
                     return
                 }
+        importLinkData(data, invalidFileMessage)
+    }
+
+    private suspend fun FlowCollector<ImportProgress>.importLinkData(
+        data: LinkImportData,
+        invalidFileMessage: String,
+        cutAt: Int = 0,
+    ) {
         val songs = data.songs.distinctBy { it.key }
         if (songs.isEmpty()) {
             Logger.e(TAG, "import: link file has no songs")
@@ -188,6 +280,7 @@ internal class ImportRepositoryImpl(
                 },
             notFound = songs.size - matches.size,
             invalidFileMessage = invalidFileMessage,
+            cutAt = cutAt,
         )
     }
 
@@ -220,6 +313,7 @@ internal class ImportRepositoryImpl(
         playlists: List<ImportPlaylist>,
         notFound: Int,
         invalidFileMessage: String,
+        cutAt: Int = 0,
     ) {
         runCatching {
             val songIds = songs.mapTo(HashSet()) { it.videoId }
@@ -253,6 +347,7 @@ internal class ImportRepositoryImpl(
                 songsImported = written,
                 skippedEntries = skippedEntries,
                 notFound = notFound,
+                cutAt = cutAt,
             )
         }.onSuccess { result ->
             Logger.i(TAG, "import: $result")

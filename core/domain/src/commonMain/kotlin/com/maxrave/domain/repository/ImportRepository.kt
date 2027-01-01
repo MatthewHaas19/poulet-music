@@ -23,6 +23,19 @@ interface ImportRepository {
         json: String,
         invalidFileMessage: String,
     ): Flow<ImportProgress>
+
+    /**
+     * Creates a playlist from a pasted link: a Spotify playlist or album, a YouTube or YouTube Music
+     * playlist, or a YouTube mix. Needs no account; a private playlist cannot be read.
+     *
+     * @param link the pasted text, which may hold more than the link.
+     * @param invalidLinkMessage what to report when there is no such link in it, or when the playlist
+     * is private, empty or gone.
+     */
+    fun importLink(
+        link: String,
+        invalidLinkMessage: String,
+    ): Flow<ImportProgress>
 }
 
 /**

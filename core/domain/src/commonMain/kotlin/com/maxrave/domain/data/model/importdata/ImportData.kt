@@ -102,10 +102,14 @@ data class LinkImportPlaylist(
  *
  * [notFound] counts songs of a link file that could not be found on YouTube Music; they are left out
  * of the library and of the playlist. Always 0 for a file that already carries videoIds.
+ *
+ * [cutAt] is set when the source only gives its first tracks (Spotify: 100) and that many came back,
+ * so the playlist may be longer there. 0 when it was read whole.
  */
 data class ImportResult(
     val playlistsCreated: Int,
     val songsImported: Int,
     val skippedEntries: Int,
     val notFound: Int = 0,
+    val cutAt: Int = 0,
 )

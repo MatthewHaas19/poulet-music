@@ -814,6 +814,11 @@
     <string name="import_result_not_found">%1$d titres n'ont pas été trouvés sur YouTube Music et ont été ignorés.</string>
     <string name="import_result_skipped">%1$d entrées ont été ignorées car le titre correspondant était absente du fichier.</string>
     <string name="import_failed">Échec de l'importation</string>
+    <string name="import_from_link">Importer depuis un lien</string>
+    <string name="import_from_link_description">Playlist, album ou mix public de Spotify ou YouTube. Aucun compte nécessaire.</string>
+    <string name="import_link_label">Lien</string>
+    <string name="import_result_cut">Spotify ne partage que les %1$d premiers titres d'une playlist. Si la tienne est plus longue, il manque la suite.</string>
+    <string name="import_invalid_link">Ce lien ne peut pas être lu. Colle le lien d'une playlist Spotify ou YouTube publique.</string>
     <string name="import_invalid_file">Ce fichier n'est pas un fichier d'importation SimpMusic valide. Commencez par convertir votre bibliothèque sur simpmusic.org.</string>
     <string name="analytics">Analyse</string>
     <string name="select_all">Tout sélectionner</string>

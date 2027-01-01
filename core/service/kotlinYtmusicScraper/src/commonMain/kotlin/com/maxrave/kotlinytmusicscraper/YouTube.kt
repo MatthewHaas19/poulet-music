@@ -924,6 +924,14 @@ class YouTube {
             ytMusic.checkForFdroidUpdate().body<FdroidResponse>()
         }
 
+    suspend fun getSpotifyEmbed(
+        kind: String,
+        id: String,
+    ): Result<String> =
+        runCatching {
+            ytMusic.spotifyEmbed(kind, id).bodyAsText()
+        }
+
     suspend fun getAiArtistBlocklist(): Result<String> =
         runCatching {
             ytMusic.aiArtistBlocklist().bodyAsText()
