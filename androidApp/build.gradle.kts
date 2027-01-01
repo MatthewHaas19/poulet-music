@@ -22,7 +22,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.maxrave.simpmusic"
+        applicationId = "io.github.matthewhaas19.pouletmusic"
         minSdk = 26
         targetSdk = 36
         versionCode =

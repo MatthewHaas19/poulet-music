@@ -232,7 +232,7 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
         return
     }
     // Past the guard on purpose: a second instance must not open the same log files.
-    Logger.enableFileLogging(getHomeFolderPath(listOf(".simpmusic", "logs")))
+    Logger.enableFileLogging(getHomeFolderPath(listOf(".poulet-music", "logs")))
 
     // First instance only: deliver our own deep link (non-macOS passes URI via args).
     if (!isMacOS) {
@@ -246,7 +246,7 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
     startKoin {
         loadAllModules(
             AppIdentity(
-                applicationId = "com.maxrave.simpmusic",
+                applicationId = "io.github.matthewhaas19.pouletmusic",
                 versionName = BuildKonfig.versionName,
                 platform = "${System.getProperty("os.name")} ${System.getProperty("os.version")}",
                 // Set by desktopApp's JavaExec tasks (run, hotRunJvm); a packaged install never has it.
@@ -654,7 +654,7 @@ private fun machineId(): String? {
 /** A random id written once to ~/.simpmusic/installation_id, so a machine whose OS gives no id still has one. Null only if the file cannot be written. */
 private fun storedInstallationId(): String? =
     runCatching {
-        val file = File(getHomeFolderPath(listOf(".simpmusic")), "installation_id")
+        val file = File(getHomeFolderPath(listOf(".poulet-music")), "installation_id")
         file.takeIf { it.exists() }?.readText()?.trim()?.takeIf { it.isNotEmpty() }
             ?: UUID.randomUUID().toString().also {
                 file.parentFile?.mkdirs()

@@ -993,7 +993,7 @@ fun App(
                                 onClick = {
                                     shouldShowUpdateDialog = false
                                     viewModel.showedUpdateDialog = false
-                                    openUrl("https://simpmusic.org/download")
+                                    openUrl("https://github.com/MatthewHaas19/poulet-music/releases")
                                 },
                             ) {
                                 Text(

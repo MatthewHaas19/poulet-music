@@ -1,5 +1,6 @@
-package com.maxrave.simpmusic
+package io.github.matthewhaas19.pouletmusic
 
+import com.maxrave.simpmusic.runDesktopApp
 import java.awt.Toolkit
 
 /**
@@ -31,7 +32,7 @@ import java.awt.Toolkit
  * conveyor.conf). The value MUST match StartupWMClass in the generated .desktop
  * file, else GNOME/KDE won't bind the launcher icon to the window.
  */
-private fun forceLinuxWmClass(appName: String = "SimpMusic") {
+private fun forceLinuxWmClass(appName: String = "Poulet Music") {
     if (!System.getProperty("os.name").orEmpty().contains("linux", ignoreCase = true)) return
     runCatching {
         val toolkit = Toolkit.getDefaultToolkit()

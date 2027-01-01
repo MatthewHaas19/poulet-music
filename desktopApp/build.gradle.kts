@@ -270,8 +270,12 @@ tasks.withType<AbstractProguardTask>().configureEach {
 
 compose.desktop {
     application {
-        mainClass = "com.maxrave.simpmusic.MainKt"
+        mainClass = "io.github.matthewhaas19.pouletmusic.MainKt"
         jvmArgs += "--add-opens=java.base/java.nio=ALL-UNNAMED"
+        jvmArgs += "-Xmx512m"
+        if (org.gradle.internal.os.OperatingSystem.current().isLinux) {
+            jvmArgs += "--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED"
+        }
 
         nativeDistributions {
             appResourcesRootDir = rootDir.resolve("mpv-natives/")
@@ -290,7 +294,7 @@ compose.desktop {
             }
             targetFormats(*listTarget.toTypedArray())
             modules("jdk.unsupported")
-            packageName = "SimpMusic"
+            packageName = "poulet-music"
             macOS {
                 val formatedDate =
                     Instant.now().let {

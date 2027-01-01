@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Backgrounds of the selectable app icons, measured off the owner's artwork. -->
-    <color name="ic_launcher_old_school_background">#FFFFFF</color>
-    <color name="ic_launcher_minimalism_light_background">#FDFDFD</color>
-    <color name="ic_launcher_minimalism_dark_background">#090909</color>
-    <color name="ic_launcher_pixel_background">#101010</color>
+    <!-- Backgrounds of the selectable app icons, one chicken, several colours. -->
+    <color name="ic_launcher_old_school_background">#FF8FB8</color>
+    <color name="ic_launcher_minimalism_light_background">#F4EFE6</color>
+    <color name="ic_launcher_minimalism_dark_background">#1B1020</color>
+    <color name="ic_launcher_pixel_background">#5CC8FF</color>
+    <color name="ic_launcher_poulet_background">#FFE14A</color>
 </resources>

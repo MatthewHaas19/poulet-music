@@ -674,7 +674,7 @@ object MEDIA_CUSTOM_COMMAND {
 
 object MEDIA_NOTIFICATION {
     const val NOTIFICATION_ID = 200
-    const val NOTIFICATION_CHANNEL_NAME = "SimpMusic Playback Notification"
+    const val NOTIFICATION_CHANNEL_NAME = "Poulet Music Playback Notification"
     const val NOTIFICATION_CHANNEL_ID = "SimpMusic Playback Notification ID"
 }
 
