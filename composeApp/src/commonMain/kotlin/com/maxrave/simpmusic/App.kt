@@ -651,7 +651,7 @@ fun App(
                                 ) {
                                     AnimatedVisibility(isShowMiniPlayer) {
                                         MiniPlayer(
-                                            Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp),
+                                            Modifier.padding(horizontal = 12.dp),
                                             backdrop = backdrop,
                                             navController = navController,
                                             onClick = { isShowNowPlaylistScreen = true },

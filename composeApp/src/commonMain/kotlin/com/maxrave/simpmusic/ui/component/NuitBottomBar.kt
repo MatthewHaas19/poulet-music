@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -37,6 +39,8 @@ import com.maxrave.simpmusic.ui.theme.scaledSp
 import com.maxrave.simpmusic.ui.theme.typo
 import org.jetbrains.compose.resources.stringResource
 import kotlin.reflect.KClass
+
+private val FADE = 14.dp
 
 /** The phone's bottom bar: the mini player over named tabs, always open. */
 @Composable
@@ -94,13 +98,15 @@ internal fun NuitBottomBarContent(
     miniPlayer: @Composable () -> Unit,
 ) {
     val page = MaterialTheme.colorScheme.background
+    val fade = with(LocalDensity.current) { FADE.toPx() }
     Column(
-        // The page fades out under the mini player instead of being cut by the bar.
+        // The page fades out over a short strip, and nothing of it shows behind the player or the tabs.
         Modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(0f to page.copy(alpha = 0f), 0.35f to page, 1f to page))
+            .background(Brush.verticalGradient(listOf(page.copy(alpha = 0f), page), endY = fade))
             .windowInsetsPadding(WindowInsets.navigationBars),
     ) {
+        Spacer(Modifier.height(FADE))
         miniPlayer()
         Row(Modifier.fillMaxWidth().height(66.dp).selectableGroup()) {
             tabs.forEach { tab ->
