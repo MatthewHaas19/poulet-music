@@ -188,7 +188,7 @@ private fun ColumnScope.LinkForm(
             if (link.isEmpty() && !running) {
                 {
                     TextButton(onClick = { clipboard.getText()?.text?.trim()?.let(onLinkChange) }, modifier = Modifier.padding(end = 8.dp)) {
-                        Text(stringResource(Res.string.nuit_paste))
+                        Text(stringResource(Res.string.nuit_paste), color = MaterialTheme.colorScheme.primary)
                     }
                 }
             } else {
@@ -310,7 +310,7 @@ private fun MissingSong(
                 modifier = Modifier.weight(1f),
             )
             Button(onClick = { if (search == null) actions.onSearchMissing(song) else actions.onCloseMissing() }) {
-                Text(stringResource(Res.string.nuit_import_choose))
+                Text(stringResource(Res.string.nuit_import_choose), color = MaterialTheme.colorScheme.onPrimary)
             }
         }
         if (search == null) return@Column

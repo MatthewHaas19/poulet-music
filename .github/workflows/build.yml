@@ -7,6 +7,10 @@ on:
         description: Seulement les tests et les images des écrans, sans construire les apps
         type: boolean
         default: false
+      app:
+        description: Numéro d'un run dont on veut seulement essayer l'app PC (import, accueil, lecture)
+        type: string
+        default: ""
   push:
     branches: [poulet]
     paths-ignore: ['**/*.md', 'docs/**', 'asset/**', 'fastlane/**']
@@ -15,12 +19,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-${{ github.ref }}${{ inputs.app && '-usage' || '' }}
   cancel-in-progress: true
 
 jobs:
   import:
     name: Tests import
+    if: ${{ !inputs.app }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -34,6 +39,7 @@ jobs:
 
   ecrans:
     name: Tests écrans
+    if: ${{ !inputs.app }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -53,9 +59,31 @@ jobs:
             composeApp/build/test-results/jvmTest/*.xml
           if-no-files-found: ignore
 
+  usage:
+    name: Essai de l'app PC
+    if: ${{ inputs.app }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    permissions: { contents: read, actions: read }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: PouletMusic-linux-x64
+          run-id: ${{ inputs.app }}
+          github-token: ${{ github.token }}
+      - name: Importer un album, regarder l'accueil, écouter
+        run: bash scripts/linux/essai-usage.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: essai-usage
+          path: usage/
+          if-no-files-found: ignore
+
   linux:
     name: PC Linux
-    if: ${{ !inputs.essai }}
+    if: ${{ !inputs.essai && !inputs.app }}
     runs-on: ubuntu-22.04
     timeout-minutes: 60
     steps:
@@ -118,7 +146,7 @@ jobs:
 
   android:
     name: Android
-    if: ${{ !inputs.essai }}
+    if: ${{ !inputs.essai && !inputs.app }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
