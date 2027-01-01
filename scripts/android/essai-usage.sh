@@ -10,11 +10,13 @@ echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sud
 sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
 yes | "$SDK/sdkmanager" --install emulator platform-tools "$IMG" >/dev/null 2>&1
 export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 echo no | "$SDK/avdmanager" create avd -n tel -k "$IMG" -d pixel_6 --force >/dev/null
 mkdir -p usage
 emulator -avd tel -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > usage/emulateur.log 2>&1 &
-adb wait-for-device
-for i in $(seq 90); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
+sleep 5; kill -0 $! || { echo "::error::le téléphone virtuel n'a pas démarré"; cat usage/emulateur.log; exit 1; }
+timeout 120 adb wait-for-device || { echo "::error::téléphone virtuel injoignable"; tail -20 usage/emulateur.log; exit 1; }
+for i in $(seq 90); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; [ $i = 90 ] && { echo "::error::démarrage trop long"; exit 1; }; sleep 2; done; echo "téléphone prêt"
 adb shell settings put global window_animation_scale 0; adb shell settings put secure immersive_mode_confirmations confirmed
 adb install -r PouletMusic-foss-universal-release.apk || exit 1
 adb shell pm grant $APP android.permission.POST_NOTIFICATIONS || true

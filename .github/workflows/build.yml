@@ -85,7 +85,7 @@ jobs:
     name: Essai de l'app Android
     if: ${{ inputs.app }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 14
     permissions: { contents: read, actions: read }
     steps:
       - uses: actions/checkout@v6
