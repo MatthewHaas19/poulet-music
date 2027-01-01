@@ -203,6 +203,14 @@ fun typo(
                     textDirection = textDirection,
                     textAlign = textAlign,
                 ),
+            // What buttons write in. No colour: each button brings its own.
+            labelLarge =
+                TextStyle(
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = fontFamily,
+                    textDirection = textDirection,
+                ),
             labelMedium =
                 TextStyle(
                     fontSize = 16.sp,

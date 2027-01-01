@@ -30,8 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -80,10 +80,12 @@ fun NuitMiniPlayer(
             .clip(RoundedCornerShape(20.dp))
             .background(colors.primary)
             .drawBehind {
-                // How far the song is, as a line along the bottom edge.
-                val line = 3.dp.toPx()
-                drawRect(colors.onPrimary.copy(alpha = 0.18f), Offset(0f, size.height - line), Size(size.width, line))
-                drawRect(colors.onPrimary, Offset(0f, size.height - line), Size(size.width * progress().coerceIn(0f, 1f), line))
+                // How far the song is. Inside the bar: on its edge, a dark line would look like the page.
+                val line = 2.dp.toPx()
+                val start = Offset(18.dp.toPx(), size.height - 4.dp.toPx())
+                val width = size.width - 2 * start.x
+                drawLine(colors.onPrimary.copy(alpha = 0.2f), start, start.copy(x = start.x + width), line, StrokeCap.Round)
+                drawLine(colors.onPrimary, start, start.copy(x = start.x + width * progress().coerceIn(0f, 1f)), line, StrokeCap.Round)
             }.clickable(onClick = onClick)
             .pointerInput(Unit) {
                 val far = 56.dp.toPx()
@@ -103,7 +105,7 @@ fun NuitMiniPlayer(
             },
     ) {
         Row(
-            Modifier.fillMaxSize().padding(start = 8.dp, end = 4.dp),
+            Modifier.fillMaxSize().padding(start = 8.dp, end = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {

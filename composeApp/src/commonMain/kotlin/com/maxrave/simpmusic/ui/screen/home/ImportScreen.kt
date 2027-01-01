@@ -39,6 +39,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -77,6 +78,7 @@ import simpmusic.composeapp.generated.resources.nuit_import_missing
 import simpmusic.composeapp.generated.resources.nuit_import_playlist
 import simpmusic.composeapp.generated.resources.nuit_import_reading
 import simpmusic.composeapp.generated.resources.nuit_import_see
+import simpmusic.composeapp.generated.resources.nuit_paste
 
 /** What the Import page can do. Apart from the page, so it can be drawn without a repository. */
 class ImportActions(
@@ -172,6 +174,7 @@ private fun ColumnScope.LinkForm(
 ) {
     val running = progress != null && progress !is ImportProgress.Error
     val ready = link.isNotBlank() && !running
+    val clipboard = LocalClipboardManager.current
     Text(text = stringResource(Res.string.nuit_import_hint), style = typo().bodyMedium)
     OutlinedTextField(
         value = link,
@@ -180,7 +183,17 @@ private fun ColumnScope.LinkForm(
         singleLine = true,
         enabled = !running,
         isError = progress is ImportProgress.Error,
-        supportingText = (progress as? ImportProgress.Error)?.let { error -> { Text(error.message) } },
+        supportingText = (progress as? ImportProgress.Error)?.let { error -> { Text(error.message, color = MaterialTheme.colorScheme.error) } },
+        trailingIcon =
+            if (link.isEmpty() && !running) {
+                {
+                    TextButton(onClick = { clipboard.getText()?.text?.trim()?.let(onLinkChange) }, modifier = Modifier.padding(end = 8.dp)) {
+                        Text(stringResource(Res.string.nuit_paste))
+                    }
+                }
+            } else {
+                null
+            },
         shape = RoundedCornerShape(20.dp),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
         keyboardActions = KeyboardActions(onGo = { if (ready) onImport() }),
@@ -296,8 +309,8 @@ private fun MissingSong(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = { if (search == null) actions.onSearchMissing(song) else actions.onCloseMissing() }) {
-                Text(text = stringResource(Res.string.nuit_import_choose), color = MaterialTheme.colorScheme.primary)
+            Button(onClick = { if (search == null) actions.onSearchMissing(song) else actions.onCloseMissing() }) {
+                Text(stringResource(Res.string.nuit_import_choose))
             }
         }
         if (search == null) return@Column
