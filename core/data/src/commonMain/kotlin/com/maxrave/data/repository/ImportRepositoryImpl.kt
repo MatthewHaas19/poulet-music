@@ -322,6 +322,7 @@ internal class ImportRepositoryImpl(
     ) {
         runCatching {
             val songIds = songs.mapTo(HashSet()) { it.videoId }
+            val covers = songs.associate { it.videoId to it.thumbnails }
             val total = songs.size
 
             var written = 0
@@ -341,7 +342,11 @@ internal class ImportRepositoryImpl(
                 skippedEntries += playlist.videoIds.size - videoIds.size
                 val playlistId =
                     localDataSource.insertLocalPlaylistWithTracks(
-                        localPlaylist = playlist.toLocalPlaylistEntity(videoIds),
+                        localPlaylist =
+                            playlist
+                                .toLocalPlaylistEntity(videoIds)
+                                // Without a cover of its own, a playlist wears its first song's.
+                                .let { it.copy(thumbnail = it.thumbnail ?: videoIds.firstNotNullOfOrNull(covers::get)) },
                         videoIds = videoIds,
                     )
                 if (playlistId != -1L) playlistIds.add(playlistId)

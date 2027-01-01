@@ -85,9 +85,22 @@ class PouletHomeViewModel(
                 val local = localPlaylistRepository.getAllLocalPlaylists().firstOrNull().orEmpty()
                 val saved = playlistRepository.getLikedPlaylists().firstOrNull().orEmpty()
                 val mostPlayed = songRepository.getMostPlayedSongs().firstOrNull().orEmpty()
+                // A playlist made by hand has no cover: its first song lends it one.
+                val firstSongs = local.filter { it.thumbnail == null }.mapNotNull { it.tracks?.firstOrNull() }.distinct()
+                val covers =
+                    songRepository
+                        .getSongsByListVideoId(firstSongs)
+                        .firstOrNull()
+                        .orEmpty()
+                        .associate { it.videoId to it.thumbnails }
                 val playlists =
                     local.sortedByDescending { it.inLibrary }.map {
-                        HomePlaylist(title = it.title, cover = it.thumbnail, songs = it.tracks?.size ?: 0, localId = it.id)
+                        HomePlaylist(
+                            title = it.title,
+                            cover = it.thumbnail ?: covers[it.tracks?.firstOrNull()],
+                            songs = it.tracks?.size ?: 0,
+                            localId = it.id,
+                        )
                     } +
                         saved.map {
                             HomePlaylist(title = it.title, cover = it.thumbnails, author = it.author, youTubeId = it.id)
