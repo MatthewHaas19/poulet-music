@@ -142,18 +142,21 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb imagemagick openbox x11-utils libgl1-mesa-dri libasound2 >/dev/null
+          sudo apt-get install -y -qq xvfb imagemagick openbox x11-utils libgl1-mesa-dri libasound2 dbus-x11 playerctl >/dev/null
           mkdir essai && tar -C essai -xzf PouletMusic-linux-x64.tar.gz
           # Java lit le dossier personnel du compte, pas $HOME : on regarde donc là.
           rm -rf ~/.poulet-music ~/.simpmusic
           Xvfb :9 -screen 0 1440x900x24 & sleep 2
-          export DISPLAY=:9; openbox & 
+          export DISPLAY=:9; eval "$(dbus-launch --sh-syntax)"; openbox & 
           essai/poulet-music/bin/poulet-music > essai/app.log 2>&1 & PID=$!
           for i in $(seq 45); do
             sleep 1; kill -0 $PID || { echo "::error::l'app s'est arrêtée"; cat essai/app.log; exit 1; }
           done
           import -window root essai/ecran.png
           xwininfo -root -tree | tee essai/fenetres.txt | grep -i 'poulet'
+          # Le système doit voir l'app comme lecteur (touches multimédia, widget, playerctl).
+          echo "lecteurs : $(playerctl -l 2>&1)"
+          playerctl -l | grep -qx 'Poulet-Music' || { echo "::error::l'app n'est pas visible comme lecteur"; exit 1; }
           ls -la ~/.poulet-music; test ! -e ~/.simpmusic
           kill $PID
       - uses: actions/upload-artifact@v4

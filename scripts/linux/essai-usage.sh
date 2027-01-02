@@ -5,11 +5,11 @@ set -uo pipefail
 [ "${GITHUB_ACTIONS:-}" = true ] || { echo "Réservé à GitHub Actions"; exit 1; }
 LIEN="${LIEN:-https://open.spotify.com/album/4m2880jivSbbyEGAKfITCa}"
 sudo apt-get update -qq
-sudo apt-get install -y -qq xvfb imagemagick openbox xdotool sqlite3 pulseaudio libgl1-mesa-dri libasound2 >/dev/null
+sudo apt-get install -y -qq xvfb imagemagick openbox xdotool sqlite3 pulseaudio libgl1-mesa-dri libasound2 dbus-x11 playerctl >/dev/null
 mkdir -p usage app && tar -C app -xzf PouletMusic-linux-x64.tar.gz
 rm -rf ~/.poulet-music
 Xvfb :9 -screen 0 1500x980x24 & sleep 2
-export DISPLAY=:9; openbox & pulseaudio --start --exit-idle-time=-1 || true
+export DISPLAY=:9; eval "$(dbus-launch --sh-syntax)"; openbox & pulseaudio --start --exit-idle-time=-1 || true
 app/poulet-music/bin/poulet-music > usage/app.log 2>&1 & PID=$!
 sleep 25
 W=$(xdotool search --name '^Poulet Music$' | tail -1)
@@ -30,6 +30,13 @@ echo "--- base"; base 'select id, title, json_array_length(tracks) from local_pl
 clic 148 40 15; vue accueil
 clic 577 229 20; vue lecture
 clic $((WIDTH / 2 + 100)) $((HEIGHT - 60)) 6; vue lecteur
+# Vue du système : titre, pause, morceau suivant. YouTube refuse le son aux serveurs de GitHub, mais le titre suit.
+echo "--- lecteur système"
+lecteur() { playerctl -p Poulet-Music "$@" 2>&1; }
+echo "vu : $(playerctl -l 2>&1) | $(lecteur status) | $(lecteur metadata --format '{{artist}} - {{title}}')"
+lecteur play-pause; sleep 3; echo "après play-pause : $(lecteur status)"
+lecteur next; sleep 6; echo "après suivant : $(lecteur metadata --format '{{artist}} - {{title}}')"
+[ -n "$(lecteur metadata title | grep -v 'No player')" ] || { echo "::error::le système ne voit pas le titre"; exit 1; }
 # La playlist elle-même, puis la recherche.
 clic 150 495 6; vue playlist
 clic 148 90 3; vue recherche

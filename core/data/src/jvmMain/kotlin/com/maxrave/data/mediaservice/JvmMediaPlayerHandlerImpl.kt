@@ -238,7 +238,9 @@ class JvmMediaPlayerHandlerImpl(
             Platform.MacOs
         } else {
             Platform.Linux(
-                "Poulet Music",
+                // Becomes the D-Bus name org.mpris.MediaPlayer2.<this>, and D-Bus refuses a space:
+                // with one, the app never shows up as a player (media keys, system widget, playerctl).
+                "Poulet-Music",
                 // MPRIS DesktopEntry: GNOME takes the media widget's icon from "<this>.desktop",
                 // so it must name the file scripts/linux/install.sh installs.
                 "poulet-music",
