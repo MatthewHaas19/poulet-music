@@ -142,12 +142,13 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb imagemagick openbox x11-utils libgl1-mesa-dri libasound2 dbus-x11 playerctl >/dev/null
+          sudo apt-get install -y -qq xvfb imagemagick openbox x11-utils libgl1-mesa-dri libasound2 dbus playerctl >/dev/null
           mkdir essai && tar -C essai -xzf PouletMusic-linux-x64.tar.gz
           # Java lit le dossier personnel du compte, pas $HOME : on regarde donc là.
           rm -rf ~/.poulet-music ~/.simpmusic
           Xvfb :9 -screen 0 1440x900x24 & sleep 2
-          export DISPLAY=:9; eval "$(dbus-launch --sh-syntax)"; openbox & 
+          # Un bus dans un fichier, comme sur un vrai bureau : dbus-java ne sait pas parler aux bus « abstract » de dbus-launch.
+          export DISPLAY=:9; export DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/bus-poulet; dbus-daemon --session --address="$DBUS_SESSION_BUS_ADDRESS" --fork; openbox & 
           essai/poulet-music/bin/poulet-music > essai/app.log 2>&1 & PID=$!
           for i in $(seq 45); do
             sleep 1; kill -0 $PID || { echo "::error::l'app s'est arrêtée"; cat essai/app.log; exit 1; }
